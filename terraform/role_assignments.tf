@@ -45,3 +45,14 @@ resource "azurerm_role_assignment" "repository_game_server_credentials" {
   role_definition_name = "Key Vault Secrets Officer"
   principal_id         = azurerm_user_assigned_identity.managed["repository"].principal_id
 }
+
+data "azurerm_role_definition" "cod4x_plugin_subscription_manager" {
+  name  = "CoD4x Plugin Subscription Manager ${var.environment}"
+  scope = azurerm_api_management.apim.id
+}
+
+resource "azurerm_role_assignment" "server_agent_cod4x_plugin_subscription_manager" {
+  scope              = azurerm_api_management.apim.id
+  role_definition_id = data.azurerm_role_definition.cod4x_plugin_subscription_manager.role_definition_resource_id
+  principal_id       = azurerm_user_assigned_identity.managed["server_agent"].principal_id
+}

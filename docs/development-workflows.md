@@ -46,6 +46,21 @@ that contract before deploying the Portal UI. Portal derives forum identity
 from its existing authenticated session; anonymous users retain anonymous
 quotas. File and ZIP bytes travel directly from Maps, not through App Service.
 
+### CoD4x plugin subscriptions
+
+The server-agent identity receives the platform-workloads custom role
+`CoD4x Plugin Subscription Manager <environment>` at the APIM resource scope.
+Deploy that role in each environment before planning or applying this stack.
+The role can manage subscriptions throughout that APIM instance, not only the
+CoD4x product; the agent must restrict its operations to its own per-server
+subscriptions.
+
+The `cod4x_plugin_api.legacy_subscription_id` output contains the existing
+shared subscription's actual APIM SID, not a key. Deploy this output before
+the Server Events stack consumes it for its explicitly enabled temporary
+migration exception. This stack retains the shared subscription; dynamically
+created per-server subscriptions are managed by the agent, not Terraform.
+
 ## Standard Developer Flow
 
 ```bash
