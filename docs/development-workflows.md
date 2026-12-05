@@ -55,6 +55,10 @@ The role can manage subscriptions throughout that APIM instance, not only the
 CoD4x product; the agent must restrict its operations to its own per-server
 subscriptions.
 
+Agent configuration supplies the APIM resource ID and product ID, with
+`CoD4xPluginCredentials:Enabled` initially `false`. Enable it only after the
+agent, plugin, and gateway are ready for per-server credentials.
+
 The `cod4x_plugin_api.legacy_subscription_id` output contains the existing
 shared subscription's actual APIM SID, not a key. Deploy this output before
 the Server Events stack consumes it for its explicitly enabled temporary
