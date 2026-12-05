@@ -145,7 +145,8 @@ output "cod4x_plugin_api" {
       root_path = "ingest"
       endpoint  = "${azurerm_api_management.apim.gateway_url}/ingest"
     }
-    product_id = azurerm_api_management_product.cod4x_plugin.product_id
+    product_id             = azurerm_api_management_product.cod4x_plugin.product_id
+    legacy_subscription_id = basename(azurerm_api_management_subscription.cod4x_plugin.id)
   }
 }
 
