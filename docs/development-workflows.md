@@ -56,8 +56,10 @@ CoD4x product; the agent must restrict its operations to its own per-server
 subscriptions.
 
 Agent configuration supplies the APIM resource ID and product ID, with
-`CoD4xPluginCredentials:Enabled` initially `false`. Enable it only after the
-agent, plugin, and gateway are ready for per-server credentials.
+`CoD4xPluginCredentials:Enabled` enabled only in production. Deploy activation
+only after the agent, plugin, and gateway are ready for per-server credentials.
+The Agent binds credential options at startup, so activation also requires a
+new Agent revision or restart through its normal deployment workflow.
 
 The `cod4x_plugin_api.legacy_subscription_id` output contains the existing
 shared subscription's actual APIM SID, not a key. Deploy this output before

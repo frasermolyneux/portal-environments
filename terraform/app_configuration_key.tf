@@ -277,7 +277,7 @@ resource "azurerm_app_configuration_key" "server_agent_cod4x_plugin_credentials_
 
   key   = "XtremeIdiots.Portal.Server.Agent.App:CoD4xPluginCredentials:Enabled"
   label = var.environment
-  value = "false"
+  value = var.environment == "prd" ? "true" : "false"
 }
 
 resource "azurerm_app_configuration_key" "server_agent_cod4x_plugin_credentials_api_management_resource_id" {
