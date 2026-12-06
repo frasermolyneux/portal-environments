@@ -272,6 +272,30 @@ resource "azurerm_app_configuration_key" "server_agent_cod4x_plugin_refresh_inte
   value = "120"
 }
 
+resource "azurerm_app_configuration_key" "server_agent_cod4x_plugin_credentials_enabled" {
+  configuration_store_id = azurerm_app_configuration.app_configuration.id
+
+  key   = "XtremeIdiots.Portal.Server.Agent.App:CoD4xPluginCredentials:Enabled"
+  label = var.environment
+  value = "false"
+}
+
+resource "azurerm_app_configuration_key" "server_agent_cod4x_plugin_credentials_api_management_resource_id" {
+  configuration_store_id = azurerm_app_configuration.app_configuration.id
+
+  key   = "XtremeIdiots.Portal.Server.Agent.App:CoD4xPluginCredentials:ApiManagementResourceId"
+  label = var.environment
+  value = azurerm_api_management.apim.id
+}
+
+resource "azurerm_app_configuration_key" "server_agent_cod4x_plugin_credentials_product_id" {
+  configuration_store_id = azurerm_app_configuration.app_configuration.id
+
+  key   = "XtremeIdiots.Portal.Server.Agent.App:CoD4xPluginCredentials:ProductId"
+  label = var.environment
+  value = azurerm_api_management_product.cod4x_plugin.product_id
+}
+
 // Portal Web application configuration (non-secret values)
 resource "azurerm_app_configuration_key" "portal_web_repository_base_url" {
   configuration_store_id = azurerm_app_configuration.app_configuration.id
