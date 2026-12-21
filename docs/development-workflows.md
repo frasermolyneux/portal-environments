@@ -5,17 +5,29 @@ Terraform-only repository for portal-environments (identities, app registrations
 ## Branch Strategy & Triggers
 
 ### Feature Development (feature/*, bugfix/*, hotfix/*)
-- **build-and-test.yml**: Runs on push to feature branches
-  - Executes Terraform plan for Development
+- **build-and-test.yml**: Runs on pushes to these branches changing `terraform/**` or the build workflow
+  - Executes `feature-terraform-plan-dev`, separate from the required PR check
   - No apply or production steps
 
-### Pull Requests → main
-- **pr-verify.yml**: Validation pipeline (runs on PR open/updates/reopen/ready for review)
-  - Full Dev Terraform plan runs unless `deploy-dev` is present (including copilot/* and dependabot PRs)
-  - `deploy-dev` selects Dev plan/apply for non-dependabot PRs; removing it runs a fresh Dev plan
-  - Full Prd Terraform plan requires `run-prd-plan`; adding the label also starts the plan
-  - Draft PRs are skipped; unrelated label changes do not start state-backed operations
-  - Concurrency groups serialize dev/prd operations without cancelling in-progress runs
+### Pull requests
+
+`pr-verify.yml` handles source events. `pr-controls.yml` handles `labeled` and `unlabeled` in a separate check suite so a metadata update cannot replace the source suite GitHub evaluates for merge. Both skip Terraform jobs on drafts. For non-draft PRs:
+
+| Event | Development | Production |
+| --- | --- | --- |
+| `opened`, `synchronize`, `reopened`, `ready_for_review` | Full Dev plan unless `deploy-dev` is present; with it, plan/apply for non-Dependabot authors only | Full plan only with `run-prd-plan` |
+| Add `deploy-dev` | Plan/apply for non-Dependabot authors only | None |
+| Remove `deploy-dev` | Fresh full Dev plan | None |
+| Add `run-prd-plan` | None | Full plan |
+| Remove `run-prd-plan` or add/remove any other label | None | None |
+
+Only the changed label can request work, even if another control label is present. PR Controls skips unrelated events and calls the local PR Verify workflow only for the three supported operations. The called jobs check the original `pull_request` event and eligibility again. They keep their existing environment, identity and permissions; no secrets are inherited.
+
+Each accepted control run has its own concurrency group so it cannot replace a pending source run or another label request. PR jobs share the existing Dev and Prd locks and use `queue: max` to wait rather than replace pending work (up to 100 pending per group).
+
+Only the four source events in the first row run the required `terraform-plan-dev` check on non-draft PRs. It has no cloud access and checks the results of the existing Dev jobs: `dev-preview` must succeed without `deploy-dev`, or `terraform-plan-and-apply-dev` must succeed with it. The other job must be skipped. Failure, cancellation or two skips cannot pass. A Dependabot PR with `deploy-dev` therefore fails this check rather than applying.
+
+Label changes never replace that check. Removing `deploy-dev` starts a fresh `dev-preview`, but does not clear a failed source check. After correcting labels, a new source event (for example, reopening the PR) is needed to evaluate the current selection. Wait for any requested deployment or Prd plan separately.
 
 ### Main Branch (on merge)
 - **deploy-prd.yml**: Promotion pipeline
@@ -80,16 +92,16 @@ terraform -chdir=terraform plan -var-file=tfvars/dev.tfvars
 graph TD
     A[Create feature branch] --> B[Commit changes]
     B --> C{Push to feature/*}
-    C --> D[build-and-test (Dev plan)]
+    C -->|Matching paths| D["build-and-test (Dev plan)"]
     D --> E[Open PR to main]
-    E --> F[pr-verify triggers]
-    F --> G[Dev TF Plan]
-    G --> H{Add run-prd-plan label?}
+    E --> F[Non-draft PR verification]
+    F --> G[Dev plan or requested Dev plan/apply]
+    G --> H{run-prd-plan present or added?}
     H -->|Yes| I[Prd TF Plan]
     H -->|No| J[Review & Approve]
     I --> J
     J --> K[Merge PR]
-    K --> L[deploy-prd triggers]
+    K -->|Terraform or deploy-prd workflow changed| L[deploy-prd triggers]
     L --> M[Dev Apply]
     M --> N[Prd Apply]
     
@@ -110,8 +122,8 @@ graph TD
 | Scenario           | Workflow       | Trigger                | Terraform     | Deploy |
 | ------------------ | -------------- | ---------------------- | ------------- | ------ |
 | Feature commit     | build-and-test | Push to feature/*      | Dev plan      | ❌      |
-| PR validation      | pr-verify      | PR to main             | Dev plan      | ❌      |
-| Infrastructure merge | deploy-prd   | Terraform/workflow push to main | Dev+Prd apply | ✅ |
+| PR validation and controls | pr-verify, pr-controls | [PR events](#pull-requests) | Dev and optional Prd plans | Dev only with `deploy-dev` for non-Dependabot authors |
+| Infrastructure merge | deploy-prd   | Terraform or `deploy-prd.yml` push to main | Dev+Prd apply | ✅ |
 | Weekly production refresh | deploy-prd | Wed 1am UTC         | Prd apply     | ✅      |
 | Manual dev refresh | deploy-dev     | Manual dispatch        | Dev apply     | ✅      |
 

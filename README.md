@@ -7,6 +7,7 @@
 [![Deploy Prd](https://github.com/frasermolyneux/portal-environments/actions/workflows/deploy-prd.yml/badge.svg)](https://github.com/frasermolyneux/portal-environments/actions/workflows/deploy-prd.yml)
 [![Destroy Environment](https://github.com/frasermolyneux/portal-environments/actions/workflows/destroy-environment.yml/badge.svg)](https://github.com/frasermolyneux/portal-environments/actions/workflows/destroy-environment.yml)
 [![PR Verify](https://github.com/frasermolyneux/portal-environments/actions/workflows/pr-verify.yml/badge.svg)](https://github.com/frasermolyneux/portal-environments/actions/workflows/pr-verify.yml)
+[![PR Controls](https://github.com/frasermolyneux/portal-environments/actions/workflows/pr-controls.yml/badge.svg)](https://github.com/frasermolyneux/portal-environments/actions/workflows/pr-controls.yml)
 
 ## Documentation
 
