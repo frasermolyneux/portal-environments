@@ -1,5 +1,7 @@
 # AGENTS.md — portal-environments
 
+Follow the shared [delivery workflow](https://github.com/frasermolyneux/.github/blob/main/docs/delivery-workflow.md).
+
 ## Purpose and ownership
 
 Terraform-only repository for environment-specific portal identity and configuration infrastructure. It owns App Configuration, Key Vaults and secrets, API Management, Entra ID applications and service principals, managed identities, Microsoft Graph/API permissions, SQL groups, and role assignments used across portal workloads.
@@ -27,6 +29,8 @@ terraform -chdir=terraform plan -var-file=tfvars/dev.tfvars
 ```
 
 Backend initialization and planning require the task to need backend evaluation and the required Azure OIDC and Google workload-identity environments to be available. The shared main-only CI validation action uses `init -backend=false -lockfile=readonly` and `validate` without cloud credentials, state access, or planning.
+
+For PR trigger changes, check the [event matrix](docs/development-workflows.md#pull-requests) locally, including draft and Dependabot cases. Keep label events out of the source concurrency group and skipped label jobs out of the required `terraform-plan-dev` context. Preserve the shared environment locks. Do not toggle live deployment labels to test routing.
 
 ## State and environment constraints
 

@@ -7,11 +7,20 @@ on:
 permissions: {}
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  # A label-only run must not replace a pending source run or another label request.
+  group: >-
+    ${{ github.workflow }}-${{ (github.event.action == 'labeled' || github.event.action == 'unlabeled') &&
+    format('label-{0}', github.run_id) || github.event.pull_request.number }}
   cancel-in-progress: false
 
 jobs:
-  terraform-plan-dev:
+  dev-preview:
+    # Keep the required context off skipped label jobs, including the fallback job ID.
+    name: >-
+      ${{ (contains(fromJson('["opened","synchronize","reopened","ready_for_review"]'), github.event.action) ||
+      (github.event.action == 'unlabeled' && github.event.label.name == 'deploy-dev' &&
+      github.event.pull_request.draft == false && !contains(github.event.pull_request.labels.*.name, 'deploy-dev'))) &&
+      'terraform-plan-dev' || 'dev-preview-not-requested' }}
     permissions:
       contents: read
       id-token: write
@@ -25,6 +34,7 @@ jobs:
     runs-on: ubuntu-latest
     concurrency:
       group: ${{ github.repository }}-dev
+      queue: max
     env:
       AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
       AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
@@ -54,11 +64,17 @@ jobs:
       contents: read
       id-token: write
       pull-requests: write
-    if: github.event.pull_request.draft == false && github.event.pull_request.user.login != 'dependabot[bot]' && contains(github.event.pull_request.labels.*.name, 'deploy-dev') && (contains(fromJson('["opened","synchronize","reopened","ready_for_review"]'), github.event.action) || (github.event.action == 'labeled' && github.event.label.name == 'deploy-dev'))
+    if: >-
+      github.event.pull_request.draft == false &&
+      github.event.pull_request.user.login != 'dependabot[bot]' &&
+      contains(github.event.pull_request.labels.*.name, 'deploy-dev') &&
+      (contains(fromJson('["opened","synchronize","reopened","ready_for_review"]'), github.event.action) ||
+      (github.event.action == 'labeled' && github.event.label.name == 'deploy-dev'))
     environment: Development
     runs-on: ubuntu-latest
     concurrency:
       group: ${{ github.repository }}-dev
+      queue: max
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
@@ -93,6 +109,7 @@ jobs:
     runs-on: ubuntu-latest
     concurrency:
       group: ${{ github.repository }}-prd
+      queue: max
     env:
       AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
       AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
