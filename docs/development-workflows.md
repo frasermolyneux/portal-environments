@@ -6,7 +6,7 @@ Terraform-only repository for portal-environments (identities, app registrations
 
 ### Feature Development (feature/*, bugfix/*, hotfix/*)
 - **build-and-test.yml**: Runs on pushes to these branches changing `terraform/**` or the build workflow
-  - Executes Terraform plan for Development
+  - Executes `feature-terraform-plan-dev`, separate from the required PR check
   - No apply or production steps
 
 ### Pull requests
@@ -23,7 +23,9 @@ Terraform-only repository for portal-environments (identities, app registrations
 
 GitHub still creates runs for label events. Only the changed label can request work, even if another control label is present. Each label run has its own concurrency group so it cannot replace a pending source run or another label request. Real jobs share the existing Dev and Prd locks and use `queue: max` to wait rather than replace pending work (up to 100 pending per group).
 
-For label events, only a real Dev plan on `deploy-dev` removal reports `terraform-plan-dev`. A skipped preview uses `dev-preview-not-requested`. Check the current head's **PR Verify** job and result, not just the name: feature pushes also report `terraform-plan-dev`. A skipped source preview with `deploy-dev` is not a successful plan.
+Only the four source events in the first row run the required `terraform-plan-dev` check on non-draft PRs. It has no cloud access and checks the results of the existing Dev jobs: `dev-preview` must succeed without `deploy-dev`, or `terraform-plan-and-apply-dev` must succeed with it. The other job must be skipped. Failure, cancellation or two skips cannot pass. A Dependabot PR with `deploy-dev` therefore fails this check rather than applying.
+
+Label changes never replace that check. Removing `deploy-dev` starts a fresh `dev-preview`, but does not clear a failed source check. After correcting labels, a new source event (for example, reopening the PR) is needed to evaluate the current selection. Wait for any requested deployment or Prd plan separately.
 
 ### Main Branch (on merge)
 - **deploy-prd.yml**: Promotion pipeline

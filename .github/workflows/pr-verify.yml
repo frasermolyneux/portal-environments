@@ -15,12 +15,6 @@ concurrency:
 
 jobs:
   dev-preview:
-    # Keep the required context off skipped label jobs, including the fallback job ID.
-    name: >-
-      ${{ (contains(fromJson('["opened","synchronize","reopened","ready_for_review"]'), github.event.action) ||
-      (github.event.action == 'unlabeled' && github.event.label.name == 'deploy-dev' &&
-      github.event.pull_request.draft == false && !contains(github.event.pull_request.labels.*.name, 'deploy-dev'))) &&
-      'terraform-plan-dev' || 'dev-preview-not-requested' }}
     permissions:
       contents: read
       id-token: write
@@ -94,6 +88,30 @@ jobs:
           AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
           AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
           AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+  # A skipped job may report its unevaluated name. Only a running source check owns the gate.
+  dev-source-check:
+    name: >-
+      ${{ github.event.pull_request.draft == false &&
+      contains(fromJson('["opened","synchronize","reopened","ready_for_review"]'), github.event.action) &&
+      'terraform-plan-dev' || 'dev-source-check-not-requested' }}
+    if: >-
+      always() && github.event.pull_request.draft == false &&
+      contains(fromJson('["opened","synchronize","reopened","ready_for_review"]'), github.event.action)
+    needs: [dev-preview, terraform-plan-and-apply-dev]
+    permissions: {}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require the selected Dev operation to succeed
+        env:
+          DEPLOY: ${{ contains(github.event.pull_request.labels.*.name, 'deploy-dev') }}
+          PREVIEW: ${{ needs.dev-preview.result }}
+          APPLY: ${{ needs.terraform-plan-and-apply-dev.result }}
+        run: |
+          case "$DEPLOY:$PREVIEW:$APPLY" in
+            false:success:skipped|true:skipped:success) exit 0 ;;
+            *) echo "::error::Dev validation failed (deploy-dev=$DEPLOY, preview=$PREVIEW, plan/apply=$APPLY)"; exit 1 ;;
+          esac
 
   terraform-plan-prd:
     permissions:

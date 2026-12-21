@@ -30,7 +30,7 @@ terraform -chdir=terraform plan -var-file=tfvars/dev.tfvars
 
 Backend initialization and planning require the task to need backend evaluation and the required Azure OIDC and Google workload-identity environments to be available. The shared main-only CI validation action uses `init -backend=false -lockfile=readonly` and `validate` without cloud credentials, state access, or planning.
 
-For PR trigger changes, check the [event matrix](docs/development-workflows.md#pull-requests) locally, including draft and Dependabot cases. Keep label events out of the source concurrency group and skipped label jobs out of the required `terraform-plan-dev` context. Preserve the shared environment locks. Do not toggle live deployment labels to test routing.
+For PR trigger changes, check the [event matrix](docs/development-workflows.md#pull-requests) locally, including draft and Dependabot cases. Only the source check may report `terraform-plan-dev`; require success from the selected Dev operation. Keep label events out of the source concurrency group and preserve the shared environment locks. Do not toggle live deployment labels to test routing.
 
 ## State and environment constraints
 
