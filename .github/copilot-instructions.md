@@ -1,6 +1,6 @@
 # Copilot Instructions
 
-- Preserve the [PR event matrix](../docs/development-workflows.md#pull-requests), including the fresh Dev preview on `deploy-dev` removal. Label events must not displace pending validation. Reserve `terraform-plan-dev` for the source check of the selected Dev operation.
+- Preserve the [PR event matrix](../docs/development-workflows.md#pull-requests), including the fresh Dev preview on `deploy-dev` removal. Keep labels in `pr-controls.yml`, separate from the source suite. Reserve `terraform-plan-dev` for the source check of the selected Dev operation.
 - This is a Terraform-only repository; all infrastructure is in the `terraform/` root module.
 - It owns environment-specific App Configuration, Key Vault secrets, API Management, Entra ID applications, managed identities, permissions, SQL groups, and role assignments.
 - Terraform requires `>= 1.15.6`; use the provider constraints in `terraform/providers.tf`.

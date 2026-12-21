@@ -11,7 +11,7 @@ Terraform-only repository for portal-environments (identities, app registrations
 
 ### Pull requests
 
-`pr-verify.yml` skips all Terraform jobs on drafts. For non-draft PRs:
+`pr-verify.yml` handles source events. `pr-controls.yml` handles `labeled` and `unlabeled` in a separate check suite so a metadata update cannot replace the source suite GitHub evaluates for merge. Both skip Terraform jobs on drafts. For non-draft PRs:
 
 | Event | Development | Production |
 | --- | --- | --- |
@@ -21,7 +21,9 @@ Terraform-only repository for portal-environments (identities, app registrations
 | Add `run-prd-plan` | None | Full plan |
 | Remove `run-prd-plan` or add/remove any other label | None | None |
 
-GitHub still creates runs for label events. Only the changed label can request work, even if another control label is present. Each label run has its own concurrency group so it cannot replace a pending source run or another label request. Real jobs share the existing Dev and Prd locks and use `queue: max` to wait rather than replace pending work (up to 100 pending per group).
+Only the changed label can request work, even if another control label is present. PR Controls skips unrelated events and calls the local PR Verify workflow only for the three supported operations. The called jobs check the original `pull_request` event and eligibility again. They keep their existing environment, identity and permissions; no secrets are inherited.
+
+Each accepted control run has its own concurrency group so it cannot replace a pending source run or another label request. PR jobs share the existing Dev and Prd locks and use `queue: max` to wait rather than replace pending work (up to 100 pending per group).
 
 Only the four source events in the first row run the required `terraform-plan-dev` check on non-draft PRs. It has no cloud access and checks the results of the existing Dev jobs: `dev-preview` must succeed without `deploy-dev`, or `terraform-plan-and-apply-dev` must succeed with it. The other job must be skipped. Failure, cancellation or two skips cannot pass. A Dependabot PR with `deploy-dev` therefore fails this check rather than applying.
 
@@ -120,7 +122,7 @@ graph TD
 | Scenario           | Workflow       | Trigger                | Terraform     | Deploy |
 | ------------------ | -------------- | ---------------------- | ------------- | ------ |
 | Feature commit     | build-and-test | Push to feature/*      | Dev plan      | ❌      |
-| PR validation      | pr-verify      | [PR events](#pull-requests) | Dev and optional Prd plans | Dev only with `deploy-dev` for non-Dependabot authors |
+| PR validation and controls | pr-verify, pr-controls | [PR events](#pull-requests) | Dev and optional Prd plans | Dev only with `deploy-dev` for non-Dependabot authors |
 | Infrastructure merge | deploy-prd   | Terraform or `deploy-prd.yml` push to main | Dev+Prd apply | ✅ |
 | Weekly production refresh | deploy-prd | Wed 1am UTC         | Prd apply     | ✅      |
 | Manual dev refresh | deploy-dev     | Manual dispatch        | Dev apply     | ✅      |

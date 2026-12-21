@@ -2,7 +2,8 @@ name: PR Verify
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_call:
 
 permissions: {}
 
@@ -20,7 +21,7 @@ jobs:
       id-token: write
       pull-requests: write
     if: >-
-      github.event.pull_request.draft == false &&
+      github.event_name == 'pull_request' && github.event.pull_request.draft == false &&
       !contains(github.event.pull_request.labels.*.name, 'deploy-dev') &&
       (contains(fromJson('["opened","synchronize","reopened","ready_for_review"]'), github.event.action) ||
       (github.event.action == 'unlabeled' && github.event.label.name == 'deploy-dev'))
@@ -59,7 +60,7 @@ jobs:
       id-token: write
       pull-requests: write
     if: >-
-      github.event.pull_request.draft == false &&
+      github.event_name == 'pull_request' && github.event.pull_request.draft == false &&
       github.event.pull_request.user.login != 'dependabot[bot]' &&
       contains(github.event.pull_request.labels.*.name, 'deploy-dev') &&
       (contains(fromJson('["opened","synchronize","reopened","ready_for_review"]'), github.event.action) ||
@@ -89,14 +90,10 @@ jobs:
           AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
           AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
-  # A skipped job may report its unevaluated name. Only a running source check owns the gate.
-  dev-source-check:
-    name: >-
-      ${{ github.event.pull_request.draft == false &&
-      contains(fromJson('["opened","synchronize","reopened","ready_for_review"]'), github.event.action) &&
-      'terraform-plan-dev' || 'dev-source-check-not-requested' }}
+  # Called jobs carry the caller's prefix. Only direct source runs own the required context.
+  terraform-plan-dev:
     if: >-
-      always() && github.event.pull_request.draft == false &&
+      always() && github.event_name == 'pull_request' && github.event.pull_request.draft == false &&
       contains(fromJson('["opened","synchronize","reopened","ready_for_review"]'), github.event.action)
     needs: [dev-preview, terraform-plan-and-apply-dev]
     permissions: {}
@@ -119,7 +116,7 @@ jobs:
       id-token: write
       pull-requests: write
     if: >-
-      github.event.pull_request.draft == false &&
+      github.event_name == 'pull_request' && github.event.pull_request.draft == false &&
       contains(github.event.pull_request.labels.*.name, 'run-prd-plan') &&
       (contains(fromJson('["opened","synchronize","reopened","ready_for_review"]'), github.event.action) ||
       (github.event.action == 'labeled' && github.event.label.name == 'run-prd-plan'))
