@@ -296,6 +296,38 @@ resource "azurerm_app_configuration_key" "server_agent_cod4x_plugin_credentials_
   value = azurerm_api_management_product.cod4x_plugin.product_id
 }
 
+resource "azurerm_app_configuration_key" "server_agent_voice_collector_enabled" {
+  configuration_store_id = azurerm_app_configuration.app_configuration.id
+
+  key   = "XtremeIdiots.Portal.Server.Agent.App:VoiceCollector:Enabled"
+  label = var.environment
+  value = "false"
+}
+
+resource "azurerm_app_configuration_key" "server_agent_voice_collector_connection_identity_verified" {
+  configuration_store_id = azurerm_app_configuration.app_configuration.id
+
+  key   = "XtremeIdiots.Portal.Server.Agent.App:VoiceCollector:ConnectionIdentityVerified"
+  label = var.environment
+  value = "false"
+}
+
+resource "azurerm_app_configuration_key" "server_agent_voice_collector_poll_interval_seconds" {
+  configuration_store_id = azurerm_app_configuration.app_configuration.id
+
+  key   = "XtremeIdiots.Portal.Server.Agent.App:VoiceCollector:PollIntervalSeconds"
+  label = var.environment
+  value = "60"
+}
+
+resource "azurerm_app_configuration_key" "server_agent_voice_collector_command_interval_milliseconds" {
+  configuration_store_id = azurerm_app_configuration.app_configuration.id
+
+  key   = "XtremeIdiots.Portal.Server.Agent.App:VoiceCollector:CommandIntervalMilliseconds"
+  label = var.environment
+  value = "1000"
+}
+
 // Portal Web application configuration (non-secret values)
 resource "azurerm_app_configuration_key" "portal_web_repository_base_url" {
   configuration_store_id = azurerm_app_configuration.app_configuration.id
