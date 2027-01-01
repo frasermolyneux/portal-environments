@@ -81,13 +81,11 @@ created per-server subscriptions are managed by the agent, not Terraform.
 
 ### TeamSpeak voice collection
 
-The agent's environment-labelled VoiceCollector settings are initially disabled,
+The agent's environment-labelled VoiceCollector is disabled in both environments,
 with connection identity unverified, a 60-second polling interval and a
-1000-millisecond command interval. Before activation, GeoLocation must provision
-dedicated agent consumers for both environments; add their resulting
-Key Vault secret URIs to the corresponding `geo_location_api.consumers` entries
-using the `XtremeIdiots.Portal.Server.Agent.App` prefix. Do not reuse another
-consumer's subscription.
+1000-millisecond command interval. Dedicated GeoLocation agent consumers for
+both environments use Key Vault references in `geo_location_api.consumers`.
+Do not reuse another consumer's subscription.
 
 Production configures `XtremeIdiots.Portal.Web:Voice:ServerId` to the existing
 TeamSpeak server record; Dev leaves it unset because it has no corresponding
@@ -97,7 +95,8 @@ The [Portal TeamSpeak guide](https://github.com/frasermolyneux/portal-web/blob/m
 describes the views and verification.
 The [agent activation handoff](https://github.com/frasermolyneux/portal-server-agent/blob/main/docs/teamspeak-collector.md#activation-and-portal-environments-handoff)
 describes the account, public outbound TCP 10022, identity verification and
-other prerequisites; setting these options does not activate collection.
+other prerequisites. The agent binds collector options at startup, so a change
+to these options requires a restart or redeployment.
 
 ## Standard Developer Flow
 
