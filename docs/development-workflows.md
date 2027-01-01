@@ -89,9 +89,12 @@ Key Vault secret URIs to the corresponding `geo_location_api.consumers` entries
 using the `XtremeIdiots.Portal.Server.Agent.App` prefix. Do not reuse another
 consumer's subscription.
 
-Leave `XtremeIdiots.Portal.Web:Voice:ServerId` unset until the TeamSpeak server
-record exists and all inventory consumers safely handle its game type. Once
-available, configure the record GUID with the appropriate environment label.
+Production configures `XtremeIdiots.Portal.Web:Voice:ServerId` to the existing
+TeamSpeak server record; Dev leaves it unset because it has no corresponding
+record. The environment-labelled Sentinel is updated after the JSON configuration
+keys, triggering request-driven Portal refresh after its five-minute interval.
+The [Portal TeamSpeak guide](https://github.com/frasermolyneux/portal-web/blob/main/docs/teamspeak.md)
+describes the views and verification.
 The [agent activation handoff](https://github.com/frasermolyneux/portal-server-agent/blob/main/docs/teamspeak-collector.md#activation-and-portal-environments-handoff)
 describes the account, public outbound TCP 10022, identity verification and
 other prerequisites; setting these options does not activate collection.

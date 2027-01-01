@@ -823,4 +823,6 @@ resource "azurerm_app_configuration_key" "sentinel" {
   key   = "Sentinel"
   label = var.environment
   value = timestamp()
+
+  depends_on = [azurerm_app_configuration_key.config_keys]
 }
