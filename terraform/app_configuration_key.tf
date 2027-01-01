@@ -309,7 +309,7 @@ resource "azurerm_app_configuration_key" "server_agent_voice_collector_connectio
 
   key   = "XtremeIdiots.Portal.Server.Agent.App:VoiceCollector:ConnectionIdentityVerified"
   label = var.environment
-  value = "false"
+  value = var.environment == "prd" ? "true" : "false"
 }
 
 resource "azurerm_app_configuration_key" "server_agent_voice_collector_poll_interval_seconds" {
