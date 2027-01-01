@@ -79,6 +79,23 @@ the Server Events stack consumes it for its explicitly enabled temporary
 migration exception. This stack retains the shared subscription; dynamically
 created per-server subscriptions are managed by the agent, not Terraform.
 
+### TeamSpeak voice collection
+
+The agent's environment-labelled VoiceCollector settings are initially disabled,
+with connection identity unverified, a 60-second polling interval and a
+1000-millisecond command interval. Before activation, GeoLocation must provision
+dedicated agent consumers for both environments; add their resulting
+Key Vault secret URIs to the corresponding `geo_location_api.consumers` entries
+using the `XtremeIdiots.Portal.Server.Agent.App` prefix. Do not reuse another
+consumer's subscription.
+
+Leave `XtremeIdiots.Portal.Web:Voice:ServerId` unset until the TeamSpeak server
+record exists and all inventory consumers safely handle its game type. Once
+available, configure the record GUID with the appropriate environment label.
+The [agent activation handoff](https://github.com/frasermolyneux/portal-server-agent/blob/main/docs/teamspeak-collector.md#activation-and-portal-environments-handoff)
+describes the account, public outbound TCP 10022, identity verification and
+other prerequisites; setting these options does not activate collection.
+
 ## Standard Developer Flow
 
 ```bash
