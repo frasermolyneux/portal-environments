@@ -81,10 +81,11 @@ created per-server subscriptions are managed by the agent, not Terraform.
 
 ### TeamSpeak voice collection
 
-The agent's environment-labelled VoiceCollector is enabled in Prd and disabled
-in Dev, with connection identity unverified, a 60-second polling interval and a
-1000-millisecond command interval. Dedicated GeoLocation agent consumers for
-both environments use Key Vault references in `geo_location_api.consumers`.
+The agent's environment-labelled VoiceCollector is enabled with connection
+identity verified in Prd and disabled with identity unverified in Dev. It uses
+a 60-second polling interval and a 1000-millisecond command interval. Dedicated
+GeoLocation agent consumers for both environments use Key Vault references in
+`geo_location_api.consumers`.
 Do not reuse another consumer's subscription.
 
 Production configures `XtremeIdiots.Portal.Web:Voice:ServerId` to the existing
