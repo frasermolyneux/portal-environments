@@ -1,7 +1,12 @@
 {
     "label": "prd",
     "namespace": "XtremeIdiots.Portal.Web",
-    "keys": [],
+    "keys": [
+        {
+            "key": "Voice:ServerId",
+            "value": "c64d3cfc-0106-f211-9b8a-6045bdfbea94"
+        }
+    ],
     "secret_keys": [
         {
             "key": "XtremeIdiots:Auth:ClientId"
